@@ -7,9 +7,9 @@
 > [translation-glossary.md](translation-glossary.md)，固件见
 > [Releases](../../releases)。
 >
-> 当前发布：**v0.2.1-zh_CN**（上游 V0.2.1 test 1 + Issue #52 校准件误报修复），
-> 固件 `NanoVNA-F_DipStick-V0.2.1-zh.bin`，161 120 B，SHA-256
-> `2c14c6c800b7265066d749c2ce92a2b7a7b39ada9ff1af6a3f2dae2dab6cb8a9`。
+> 当前发布：**v0.2.1-zh_CN-r2**（上游 V0.2.1 test 1 + Issue #52 校准件误报修复
+> + 实机缺字修复），固件 `NanoVNA-F_DipStick-V0.2.1-zh-r2.bin`，162 204 B，
+> SHA-256 `87b496d4cbe27d4d3ad6f663e5d306778bb2c6ebfcb4291cd2e5dac0c8b1ceee`。
 
 # NanoVNA-F DipStick 简体中文版（原版 NanoVNA-F）
 
@@ -47,10 +47,11 @@ DipStick 让 NanoVNA 变得好上手：端口朝上握住，选一个频段，�
   - **SS=2 超采样**：字模以 40 px 光栅化后 BOX 降采样再阈值化。落在两像素
     中心之间的笔画按覆盖率计入，而不是硬二值化地全开或全关 —— 常规字号的
     斜笔/弯笔不再断裂发虚。**字节数零增加**。
-  - `dt_cjk40`：title/huge 大字专用 **36 × 34 px 原生点阵**，仅 **23 字**
-    （逐一核对全部 title/huge 绘制点在 F1 下的可达性），3 519 B。大字号状态词
-    （「无负载」「校准完成」等）**1:1 绘制，不再 2× 拉伸 20 px 字模**，
-    消除了 nearest-neighbor 放大的马赛克阶梯。
+  - `dt_cjk40`：title/huge 大字专用 **36 × 34 px 原生点阵**，**30 字**
+    （逐一核对全部 title/huge 绘制点在 F1 下的可达性，含 r2 补齐的
+    「上共步，未」5 字），4 590 B。大字号状态词（「无负载」「校准完成」等）
+    **1:1 绘制，不再 2× 拉伸 20 px 字模**，消除了 nearest-neighbor 放大的
+    马赛克阶梯。
 - **术语本地化，缩写保留**：BAND → **波段**、SWR → 驻波比、OPEN/SHORT/LOAD →
   开路/短路/负载、THRU → 直通等；CW / SSB / AM / FM / dB / MHz / Ω 等无线电
   通用缩写按国内习惯保留。全部 752 对译名的一致性由
@@ -65,31 +66,45 @@ DipStick 让 NanoVNA 变得好上手：端口朝上握住，选一个频段，�
   「短路与负载相同」。其余机型的代码逐字节不变。
 - **字库思路参考**：上游 [Issue #53](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/53)
   中社区 `zh-cn-ui` 分支的「最小子集 + CN(en, zh) 宏隔离共享代码」思路。
+- **r2：实机缺字修复 + 两道自动门禁**
+  - 实机发现校准向导与同轴测试页个别大字显示 `?`：`build_cal_step` 的
+    「接上 直通」（直/通）、「未保存」（未）、「第 N 步，共 3 步」的
+    「共/步/，」等 title/huge 文案的字不在 `dt_cjk40` 里。`dt_cjk_get`
+    对 title/huge 只查 `dt_cjk40`，缺字直接画 `?`（不回退 20 px 字模）。
+    已补齐 7 字（接/通/直 + 上/共/步/，/未），`dt_cjk40` 23 → 30 字。
+  - **缺字自动检查**：`tools/check_chars.py` 用与 `dipstick` 目标完全一致的
+    `DS_DEFS` 预处理全部编译单元，提取所有可达非 ASCII 字符，逐字核对
+    `dt_cjk20` / `dt_cjk40`；未收录即报错并列出码点与出处。已接入
+    `make -C NANOVNA_F dipstick`（CI 同样经过此步骤）。
+  - **160 KB 体积门禁**：`NANOVNA_F/Makefile` 的 `.bin` 构建规则末尾检查
+    文件大小，> 163 840 B 直接报错退出；≤ 163 840 B 打印当前字节数与
+    剩余空间。两道门禁都已生效（当前 162 204 B，余量 1 636 B）。
 
 ## 固件体积与校验
 
 | 项 | 值 |
 | --- | --- |
-| 文件名 | `NanoVNA-F_DipStick-V0.2.1-zh.bin` |
-| 字节数 | **161 120 B** |
+| 文件名 | `NanoVNA-F_DipStick-V0.2.1-zh-r2.bin` |
+| 字节数 | **162 204 B** |
 | bootloader 上限 | 163 840 B（160 KB） |
-| 剩余空间 | **2 720 B** |
-| SHA-256 | `2c14c6c800b7265066d749c2ce92a2b7a7b39ada9ff1af6a3f2dae2dab6cb8a9` |
-| `arm-none-eabi-size` | text 160 976 / data 144 / bss 54 336 |
+| 剩余空间 | **1 636 B** |
+| SHA-256 | `87b496d4cbe27d4d3ad6f663e5d306778bb2c6ebfcb4291cd2e5dac0c8b1ceee` |
+| `arm-none-eabi-size` | text 162 060 / data 144 / bss 54 336 |
 
-其中中文字库占 28 369 B（dt_cjk20 24 850 + dt_cjk40 3 519），
-是相对未汉化版（157 644 B）增加体积的全部来源。
+其中中文字库占 29 440 B（dt_cjk20 24 850 + dt_cjk40 4 590），
+是相对未汉化版（157 644 B）增加体积的全部来源。r2 相对 r1 增加 1 084 B，
+全部来自大字库补字（30 字 − 23 字 = 7 字 × 153 B，加上编译体积变化）。
 
 下载完成后核对文件完整性（下载后的 SHA-256 应与上表一致）：
 
 ```sh
 # Linux / macOS
-sha256sum NanoVNA-F_DipStick-V0.2.1-zh.bin
+sha256sum NanoVNA-F_DipStick-V0.2.1-zh-r2.bin
 # Windows PowerShell
-Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh.bin -Algorithm SHA256
+Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh-r2.bin -Algorithm SHA256
 ```
 
-> 注：GitHub Releases 页面把 161 120 B 四舍五入显示为 **157 KB**，
+> 注：GitHub Releases 页面把 162 204 B 四舍五入显示为 **158 KB**，
 > 与「160 KB = 163 840 B」上限的说法不矛盾，以字节数为准。
 
 ## 刷写与回退
@@ -104,7 +119,7 @@ Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh.bin -Algorithm SHA256
 1. **关机**。
 2. **按住中间键开机**，进入 U 盘升级模式（屏幕变黑，出现 U 盘）。
 3. 把 [Releases](../../releases) 下载的
-   `NanoVNA-F_DipStick-V0.2.1-zh.bin` **改名为 `update.bin`**，拷入 U 盘根目录。
+   `NanoVNA-F_DipStick-V0.2.1-zh-r2.bin` **改名为 `update.bin`**，拷入 U 盘根目录。
 4. **安全弹出** U 盘。
 5. **关机再开机**。启动后「关于」页应显示版本 **V0.2.1**。
 
@@ -149,7 +164,7 @@ python3 tools/cjkfont3.py NANOVNA_F_V2/dt_fonts_cjk40.c \
     --chars "$(cat tools/bigchars12.txt)"
 # 编译原版 NanoVNA-F 目标
 make -C NANOVNA_F dipstick
-# 产物：NANOVNA_F/build/NanoVNA-F_DipStick-V0.2.1-zh.bin
+# 产物：NANOVNA_F/build/NanoVNA-F_DipStick-V0.2.1-zh.bin（改名为 update.bin 刷写）
 ```
 
 ### 修改文案
@@ -188,6 +203,7 @@ python3 tools/glossary.py
   bootloader，本构建不重发。
 - **只支持原版 NanoVNA-F**：F V2 / F V3 / DeepVNA 101 的汉化不在本分支范围内。
 - **163 840 B 上限**：新增文案或字符时留意体积；字库每加一个字 +50 B（大字 +153 B）。
+  当前余量 1 636 B，新增字前先跑 `python3 tools/check_chars.py` 与 `make -C NANOVNA_F dipstick`。
 - **欢迎提 [Issue](../../issues)**：缺字（显示 `?`）、文案截断、译名建议都欢迎，
   注明机器型号、固件版本与硬件版本（hardware x.x）。
 

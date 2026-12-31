@@ -15,3 +15,6 @@ __pycache__/
 
 # tools/ holds the font generators too, unlike the root *.py scratch rule
 !tools/*.py
+
+# the GitHub token the release scripts read (not a secret to publish)
+.github_token

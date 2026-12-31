@@ -80,6 +80,18 @@ DipStick 让 NanoVNA 变得好上手：端口朝上握住，选一个频段，�
 其中中文字库占 28 369 B（dt_cjk20 24 850 + dt_cjk40 3 519），
 是相对未汉化版（157 644 B）增加体积的全部来源。
 
+下载完成后核对文件完整性（下载后的 SHA-256 应与上表一致）：
+
+```sh
+# Linux / macOS
+sha256sum NanoVNA-F_DipStick-V0.2.1-zh.bin
+# Windows PowerShell
+Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh.bin -Algorithm SHA256
+```
+
+> 注：GitHub Releases 页面把 161 120 B 四舍五入显示为 **157 KB**，
+> 与「160 KB = 163 840 B」上限的说法不矛盾，以字节数为准。
+
 ## 刷写与回退
 
 ### 刷写前：备份原厂固件
@@ -119,10 +131,16 @@ sudo apt install gcc-arm-none-eabi make python3-pil fonts-noto-cjk
   （`/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`；
   也可用环境变量 `CJK_FONT=/path/to/NotoSansSC.ttf` 指定任何 Noto Sans SC）
 
+  Windows / macOS 用户：`tools/cjkfont.py`、`tools/cjkfont3.py` 会依次尝试
+  `CJK_FONT` 环境变量、`C:\Windows\Fonts\NotoSansSC-VF.ttf`、
+  `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`、
+  `/usr/share/fonts/truetype/noto/NotoSansSC-Regular.ttf`。
+  找不到时设置 `CJK_FONT` 指向任一 Noto Sans SC 字体文件即可。
+
 ### 一条命令重新生成字库并编译
 
 ```sh
-cd dipstick-src
+cd NanoVNA-DipStick-F-zh_CN
 # 常规字库（497 字，F1 实际可达字符表 tools/f1_live.txt）
 python3 tools/cjkfont.py NANOVNA_F_V2/dt_fonts_cjk20.c \
     --only-chars --chars "$(cat tools/f1_live.txt)"
@@ -172,15 +190,6 @@ python3 tools/glossary.py
 - **163 840 B 上限**：新增文案或字符时留意体积；字库每加一个字 +50 B（大字 +153 B）。
 - **欢迎提 [Issue](../../issues)**：缺字（显示 `?`）、文案截断、译名建议都欢迎，
   注明机器型号、固件版本与硬件版本（hardware x.x）。
-
-## 实机效果图
-
-<!-- 实拍图放 docs/images/，然后在这里引用，例如：
-![主界面](docs/images/main-surface.png)
-![校准流程](docs/images/cal-step.png)
--->
-
-_（占位：待补传原版 NanoVNA-F 实拍图。建议截「天线检查」「校准三步」「关于」三屏。）_
 
 ## 致谢
 

@@ -70,18 +70,26 @@ static int cjk_find(const dt_cjk_font_t *cf, uint32_t cp) {
   return -1;
 }
 
+// Integer scale of the 12 px Chinese table: 1x for body text, 2x for menu
+// labels (dt_font_big), 3x for page titles (dt_font_title). Nearest-neighbour
+// scaling keeps a pixel font perfectly sharp. Copied from hugen79's
+// NanoVNA-DipStick-zh_CN, whose font tables have exactly our heights, so the
+// same cut-offs give the same result there as here.
+static int cjk_scale(const dt_font_t *f) {
+  return f->height >= 30 ? 3 : f->height >= 21 ? 2 : 1;
+}
+
 int dt_cjk_get(const dt_font_t *f, uint32_t cp, dt_cjk_glyph_t *out) {
   // The title and huge fonts are much taller than the body. When the native
-  // 40 px subset is compiled in (dt_cjk40), draw those cells at 1:1 instead of
-  // stretching the 20 px cells 2x: the 2x stretch is nearest-neighbour, so its
+  // 36 px subset is compiled in (dt_cjk40), draw those cells at 1:1 instead of
+  // stretching the 12 px cells 3x: the 3x stretch is nearest-neighbour, so its
   // diagonal and curved strokes show as staircases on the panel.
   const dt_cjk_font_t *cf = &dt_cjk20;
-  uint8_t scale = 1;
+  uint8_t scale = (uint8_t)cjk_scale(f);
   if (f == &dt_font_title || f == &dt_font_huge) {
 #ifdef DT_CJK40
     cf = &dt_cjk40;
-#else
-    scale = 2;
+    scale = 1;
 #endif
   }
   if (cp > 0xFFFF) return 0;

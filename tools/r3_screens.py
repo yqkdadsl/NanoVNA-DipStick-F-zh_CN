@@ -19,11 +19,13 @@ This script rewrites that whole region in one go:
   - wrap_lines(): the same buffer, cap and rules, or the measured height and
     the drawn text disagree and a paragraph runs off the screen.
 
-It also raises the paragraph line height from 18 to 20 px at the five sites
-that lay a paragraph out (build_help, help_walk, help_next and the menu note):
-the body font is 17 px tall, so 18 left one pixel between lines. Help, notes
-and the about page all lay themselves out from the measured height and keep
-their own bounds.
+It also gives the paragraph line height its own macro, HELP_LINE, at the five
+sites that lay a paragraph out (build_help, help_walk, help_next and the menu
+note): 20 px on the 2.8", which packs its help into pages and needs the room,
+and upstream's 18 px everywhere else, where the taller line pushed Antenna
+Check's help under the keys. The body font is 17 px tall, so 18 left one pixel
+between lines. Help, notes and the about page all lay themselves out from the
+measured height and keep their own bounds.
 
 Idempotent: run it twice and the second run is a no-op (sub1 skips a replacement
 whose new text is already there).
@@ -416,18 +418,35 @@ static int wrap_lines(int w, const dt_font_t *f, const char *s) {
 # 18 px against a 17 px body font is one pixel of leading. 20 px is two. These
 # five sites are the only ones that lay a paragraph out; every other wrap() call
 # draws a fixed block whose position was chosen by hand.
+#
+# r3 raised all five to 20. The 2.8" (DT_SMALL) needs it and its tests ask for
+# it, but on the 4" panels the taller line is what pushed Antenna Check's help
+# past the keys, so r4 makes the height follow the panel instead - the same
+# DT_SMALL switch wrap()'s font choice already uses. The macro is defined once,
+# above the lists, because build_list() measures a note with it.
+HELP_COMMENT = ('// The help line height. The 2.8" packs its help into pages and needs the taller\n'
+                '// line; the 4" panels keep upstream\'s 18, which is what fits Antenna Check\'s\n'
+                '// page above the keys (it needs 448 px of text against a 444 px key row).\n')
+HELP_DEFINE = '#define HELP_LINE (DT_SMALL ? 20 : 18)\n'
+HELP_ANCHOR = ('//------------------------------------------------------------------------------\n'
+               '// Main menu and other lists\n'
+               '//------------------------------------------------------------------------------\n')
+if HELP_DEFINE not in s:
+    if HELP_ANCHOR not in s:
+        sys.exit('r3_screens.py: the "Main menu and other lists" banner is missing')
+    s = s.replace(HELP_ANCHOR, HELP_COMMENT + HELP_DEFINE + '\n' + HELP_ANCHOR, 1)
 for _old, _new, _tag in [
     ('T->para, dt_strdup(para), 18) + 10;',
-     'T->para, dt_strdup(para), 20) + 10;', 'build_help'),
+     'T->para, dt_strdup(para), HELP_LINE) + 10;', 'build_help'),
     ('T->para, dt_strdup(help_para), 18);',
-     'T->para, dt_strdup(help_para), 20);', 'help_walk'),
+     'T->para, dt_strdup(help_para), HELP_LINE);', 'help_walk'),
     ('wrap_lines(DT_W - 36, &dt_font_body, help_para) * 18 + 10;',
-     'wrap_lines(DT_W - 36, &dt_font_body, help_para) * 20 + 10;', 'help_next'),
+     'wrap_lines(DT_W - 36, &dt_font_body, help_para) * HELP_LINE + 10;', 'help_next'),
     ('if (m->note && y + 18 + 18 * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {',
-     'if (m->note && y + 20 + 20 * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {',
+     'if (m->note && y + HELP_LINE + HELP_LINE * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {',
      'note bound'),
     ('    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, 18);',
-     '    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, 20);', 'note draw'),
+     '    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, HELP_LINE);', 'note draw'),
 ]:
     sub1(_old, _new, _tag)
 io.open(p, 'w', encoding='utf-8', newline='\n').write(s)

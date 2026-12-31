@@ -18,3 +18,11 @@ __pycache__/
 
 # the GitHub token the release scripts read (not a secret to publish)
 .github_token
+
+# simulator binaries and their logs: rebuilt by CI and tools/ci_all.sh
+tools/sim/dt_*
+tools/sim/dtl_*
+tools/sim/*_test
+tools/sim/log_*.txt
+tools/sim/out/
+tools/sim/out_lite/

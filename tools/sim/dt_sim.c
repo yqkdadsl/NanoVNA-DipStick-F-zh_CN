@@ -614,8 +614,10 @@ static void help_pages(void) {
   expect("and stops at the last", U.sel == pages - 1);
   jog(-1); expect("jog back", U.sel == pages - 2);
   push(); expect("push leaves the help where it was opened", U.view == V_CHECK);
-  U.help_from = V_MENU; dt_go(V_HELP, 0); dt_build_model();
-  expect("a one-page help has no MORE and a plain title", dt_help_pages(dt_help_text(V_MENU)) == 1 && !M.keys[1] && !strcmp(M.title, "HELP"));
+  // (V_MENU's help is two pages here; V_TUNE's is one - the test asks for a
+  // text that really fits a single page, as MORE and the plain title need)
+  U.help_from = V_TUNE; dt_go(V_HELP, 0); dt_build_model();
+  expect("a one-page help has no MORE and a plain title", dt_help_pages(dt_help_text(V_TUNE)) == 1 && !M.keys[1] && !strcmp(M.title, "HELP"));
   keyl("BACK");
 #endif
 }

@@ -593,6 +593,12 @@ static void check_mark(int x, int y, int s, int t, dt_color_t c) {
   dt_polyline(p, 3, t, c);
 }
 
+
+// The help line height. The 2.8" packs its help into pages and needs the taller
+// line; the 4" panels keep upstream's 18, which is what fits Antenna Check's
+// page above the keys (it needs 448 px of text against a 444 px key row).
+#define HELP_LINE (DT_SMALL ? 20 : 18)
+
 //------------------------------------------------------------------------------
 // Main menu and other lists
 //------------------------------------------------------------------------------
@@ -705,10 +711,10 @@ static void build_list(const dt_model_t *m, int row_h) {
     }
   }
   // The note only if all of it fits above the keys (long lists leave no room)
-  if (m->note && y + 20 + 20 * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {
+  if (m->note && y + HELP_LINE + HELP_LINE * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {
     int ny = y + 10;
     dt_hline(14, ny, DT_W - 28, 1, T->rule);
-    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, 20);
+    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, HELP_LINE);
   }
 }
 
@@ -2211,7 +2217,7 @@ static int help_next(const char **ps) {
   while (*s == ' ') s++;
   if (*s == '\n') s++;
   *ps = s;
-  return help_para[0] == '#' ? 22 : wrap_lines(DT_W - 36, &dt_font_body, help_para) * 20 + 10;
+  return help_para[0] == '#' ? 22 : wrap_lines(DT_W - 36, &dt_font_body, help_para) * HELP_LINE + 10;
 }
 
 // Lays the text out in pages and draws page `page` (none if -1); returns the number of pages
@@ -2231,7 +2237,7 @@ static int help_walk(const char *s, int page) {
     if (y > HELP_Y0 && y + need > HELP_YMAX) { pg++; y = HELP_Y0; }
     if (pg == page) {
       if (help_para[0] == '#') dt_text(18, y, &dt_font_bodyb, T->accent_text, DT_LEFT, dt_strdup(help_para + 1));
-      else wrap(18, y, DT_W - 36, &dt_font_body, T->para, dt_strdup(help_para), 20);
+      else wrap(18, y, DT_W - 36, &dt_font_body, T->para, dt_strdup(help_para), HELP_LINE);
     }
     y += h;
   }
@@ -2263,7 +2269,7 @@ static void build_help(const dt_model_t *m) {
     memcpy(para, s, n); para[n] = 0;
     bool head = para[0] == '#';                       // "#TITLE" lines are headings
     if (head) dt_text(18, y, &dt_font_bodyb, T->accent_text, DT_LEFT, dt_strdup(para + 1)), y += 22;
-    else y += wrap(18, y, DT_W - 36, &dt_font_body, T->para, dt_strdup(para), 20) + 10;
+    else y += wrap(18, y, DT_W - 36, &dt_font_body, T->para, dt_strdup(para), HELP_LINE) + 10;
     s += n;
     while (*s == ' ') s++;
     if (*s == '\n') s++;

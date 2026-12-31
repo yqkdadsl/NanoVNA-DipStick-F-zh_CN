@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""r3: the wrap() line-breaking fix, applied on top of HEAD.
+"""The r3 wrap() line-breaking fix and the r3 paragraph line height.
 
-HEAD (a94c865) still has the original wrap(): char line[64], cap 63, and a
-cjk_next_break() walk that cuts a run of Han at its first punctuation. That is
-the bug the six unit photos show - a 3-byte character split at byte 63, drawn
-as '?', with the orphan '。' pushed to the next line.
+Applied on top of the upstream file (a94c865), which still has the original
+wrap(): char line[64], cap 63, and a cjk_next_break() walk that cuts a run of
+Han at its first punctuation. That is the bug the six unit photos show - a
+3-byte character split at byte 63, drawn as '?', with the orphan '。' pushed
+to the next line.
 
 This script rewrites that whole region in one go:
 
@@ -17,6 +18,12 @@ This script rewrites that whole region in one go:
     closing marks so the next line never opens with one).
   - wrap_lines(): the same buffer, cap and rules, or the measured height and
     the drawn text disagree and a paragraph runs off the screen.
+
+It also raises the paragraph line height from 18 to 20 px at the five sites
+that lay a paragraph out (build_help, help_walk, help_next and the menu note):
+the body font is 17 px tall, so 18 left one pixel between lines. Help, notes
+and the about page all lay themselves out from the measured height and keep
+their own bounds.
 
 Idempotent: run it twice and the second run is a no-op (sub1 skips a replacement
 whose new text is already there).
@@ -109,6 +116,19 @@ static int cjk_tail_marks(uint32_t v) {
   return 0;
 }
 
+
+// The code point of the character that starts at s[i]. dt_cjk_len() gives the
+// length; this gives the value, which is what the kinsoku tables test.
+static uint32_t cjk_at(const char *s, int i) {
+  int len = dt_cjk_len(s + i);
+  uint32_t v = 0;
+  for (int k = 0; k < len; k++) v = (v << 6) | ((unsigned char)s[i + k] & 0x3F);
+  if (len == 2) v = ((unsigned char)s[i] & 0x1F) << 6 | v;
+  else if (len == 3) v = ((unsigned char)s[i] & 0x0F) << 12 | v;
+  else if (len == 4) v = ((unsigned char)s[i] & 0x07) << 18 | v;
+  return v;
+}
+
 // The byte length of the run of trailing marks at the end of s[0..len). Only
 // marks the line may end on count; anything else ends the run.
 static int cjk_tail_run(const char *s, int len) {
@@ -123,17 +143,6 @@ static int cjk_tail_run(const char *s, int len) {
   return len - k;
 }
 
-// The code point of the character that starts at s[i]. dt_cjk_len() gives the
-// length; this gives the value, which is what the kinsoku tables test.
-static uint32_t cjk_at(const char *s, int i) {
-  int len = dt_cjk_len(s + i);
-  uint32_t v = 0;
-  for (int k = 0; k < len; k++) v = (v << 6) | ((unsigned char)s[i + k] & 0x3F);
-  if (len == 2) v = ((unsigned char)s[i] & 0x1F) << 6 | v;
-  else if (len == 3) v = ((unsigned char)s[i] & 0x0F) << 12 | v;
-  else if (len == 4) v = ((unsigned char)s[i] & 0x07) << 18 | v;
-  return v;
-}
 
 // Byte index of the next place the line may break at or after `from`:
 //   - at a space (the space stays on the line it ends);
@@ -403,5 +412,23 @@ static int wrap_lines(int w, const dt_font_t *f, const char *s) {
     if (!fit) fit = len;
 #endif""", 'wrap_lines()')
 
+# ---------------------------------------------------------------- paragraph line height
+# 18 px against a 17 px body font is one pixel of leading. 20 px is two. These
+# five sites are the only ones that lay a paragraph out; every other wrap() call
+# draws a fixed block whose position was chosen by hand.
+for _old, _new, _tag in [
+    ('T->para, dt_strdup(para), 18) + 10;',
+     'T->para, dt_strdup(para), 20) + 10;', 'build_help'),
+    ('T->para, dt_strdup(help_para), 18);',
+     'T->para, dt_strdup(help_para), 20);', 'help_walk'),
+    ('wrap_lines(DT_W - 36, &dt_font_body, help_para) * 18 + 10;',
+     'wrap_lines(DT_W - 36, &dt_font_body, help_para) * 20 + 10;', 'help_next'),
+    ('if (m->note && y + 18 + 18 * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {',
+     'if (m->note && y + 20 + 20 * wrap_lines(DT_W - 36, &dt_font_body, m->note) <= DT_KEYS_Y - 4) {',
+     'note bound'),
+    ('    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, 18);',
+     '    wrap(18, ny + 8, DT_W - 36, &dt_font_body, T->para, m->note, 20);', 'note draw'),
+]:
+    sub1(_old, _new, _tag)
 io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
 print('dt_screens.c patched: %d -> %d bytes' % (len(orig), len(s)))

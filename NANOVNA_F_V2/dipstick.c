@@ -23,6 +23,7 @@
 #include "hw.h"
 #include "rf.h"
 #include "dt_gfx.h"
+#include "dt_cjk.h"
 #ifdef DT_FV2_USB
 #include "usb.h"
 #endif
@@ -196,7 +197,7 @@ typedef struct {
   float _cal_data[5][SWEEP_POINTS_MAX][2];
   uint32_t checksum;
 } properties_t;
-_Static_assert(sizeof(properties_t) <= 0x2000, "a calibration fits its four sectors");
+_Static_assert(sizeof(properties_t) <= 0x2000, CN("a calibration fits its four sectors", "校准数据占满四个扇区"));
 
 typedef struct {
   uint32_t magic;
@@ -263,7 +264,7 @@ typedef struct {
   uint32_t magic, slot, crc, commit;
   properties_t props;
 } cal_journal_t;
-_Static_assert(sizeof(cal_journal_t) <= CAL_JOURNAL_SIZE, "journal fits reserved flash");
+_Static_assert(sizeof(cal_journal_t) <= CAL_JOURNAL_SIZE, CN("journal fits reserved flash", "日志放得进保留闪存"));
 static int journal_pending = -1;
 static uint32_t journal_crc_update(uint32_t c, const void *buf, size_t n) {
   const uint8_t *b = buf;
@@ -1069,10 +1070,10 @@ static void ui_touch_cal_exec(void) {
   lcd_set_orient(0);
 #endif
   fill(0, 0, LCD_W, LCD_H, C_BG);
-  text(LCD_W / 2, 300, &dt_font_big, C_ACCENT, C_BG, 1, "Touch calibration");
-  text(LCD_W / 2, 350, &dt_font_body, C_TEXT, C_BG, 1, "Touch the centre of each yellow cross");
-  text(LCD_W / 2, 380, &dt_font_body, C_TEXT, C_BG, 1, "with a fingernail or stylus.");
-  text(LCD_W / 2, 430, &dt_font_body, C_MUTED, C_BG, 1, "Any key: skip (keys still work everything)");
+  text(LCD_W / 2, 300, &dt_font_big, C_ACCENT, C_BG, 1, CN("Touch calibration", "触摸校准"));
+  text(LCD_W / 2, 350, &dt_font_body, C_TEXT, C_BG, 1, CN("Touch the centre of each yellow cross", "触摸每个黄色十字的中心"));
+  text(LCD_W / 2, 380, &dt_font_body, C_TEXT, C_BG, 1, CN("with a fingernail or stylus.", "请用指甲或触控笔。"));
+  text(LCD_W / 2, 430, &dt_font_body, C_MUTED, C_BG, 1, CN("Any key: skip (keys still work everything)", "按任意键跳过（按键仍可操作所有功能）"));
   while (buttons()) chThdSleepMilliseconds(10);
   {
     // Opened by a tap on its Settings row: wait for that finger to lift, or the
@@ -1111,7 +1112,7 @@ static void ui_touch_cal_exec(void) {
       config_save();
     } else {
       fill(0, 500, LCD_W, 80, C_BG);
-      text(LCD_W / 2, 520, &dt_font_body, C_BAD, C_BG, 1, "Touch calibration failed - try again");
+      text(LCD_W / 2, 520, &dt_font_body, C_BAD, C_BG, 1, CN("Touch calibration failed - try again", "触摸校准失败，请重试"));
       chThdSleepMilliseconds(1200);
     }
   }
@@ -1214,11 +1215,11 @@ static void sh_gain(int g) { (void)g; }
 static int sh_raw(uint32_t hz, int db10[3], int lo[3], int hi[3]) { (void)hz; (void)db10; (void)lo; (void)hi; return 0; }
 static void sh_busy(void) { usb_poll(); }
 static uint8_t sh_peek(uint32_t addr) { return *(const volatile uint8_t *)addr; }
-#define SH_VERSION_TEXT "DipStick " DT_FV2_VERSION
+#define SH_VERSION_TEXT CN("DipStick ", "DipStick ") DT_FV2_VERSION
 #ifdef DT_DEEPVNA
 #define SH_KEPT_SHARED dt_osl_mem.kept
 #define SH_KEPT_FREE() (!dt_osl_tx.active)
-_Static_assert(sizeof dt_osl_mem.kept == 2 * 201 * 2 * sizeof(float), "the console keeps 201 points of S11 and S21");
+_Static_assert(sizeof dt_osl_mem.kept == 2 * 201 * 2 * sizeof(float), CN("the console keeps 201 points of S11 and S21", "控制台保留 S11 与 S21 各 201 点"));
 #endif
 #include "shell.c"
 // The PC sent a command and it is about to run: PC CONNECTED takes the screen (dt_ui.c)
@@ -1244,11 +1245,11 @@ static void stop(const char *a, const char *b) {
   text(LCD_W / 2, 320, &dt_font_big, C_BAD, C_BG, 1, a);
   text(LCD_W / 2, 370, &dt_font_body, C_TEXT, C_BG, 1, b);
 #ifdef DT_DEEPVNA
-  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, "To go back to stock: power on holding the knob pressed");
+  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, CN("To go back to stock: power on holding the knob pressed", "恢复原厂固件：按住旋钮开机"));
 #else
-  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, "To go back to stock: power on holding the middle button");
+  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, CN("To go back to stock: power on holding the middle button", "恢复原厂固件：按住中间键开机"));
 #endif
-  text(LCD_W / 2, 466, &dt_font_body, C_MUTED, C_BG, 1, "and copy the stock update.bin to the drive.");
+  text(LCD_W / 2, 466, &dt_font_body, C_MUTED, C_BG, 1, CN("and copy the stock update.bin to the drive.", "并将原厂 update.bin 复制到该盘符。"));
   for (;;) delay_ms(100);
 }
 
@@ -1282,11 +1283,11 @@ __attribute__((noreturn)) void fault_show(const uint32_t *frame) {
 #else   // Rev.D: startup.c has already read the address from the old stack
 __attribute__((noreturn)) void fault_show_pc(uint32_t pc, int valid) {
 #endif
-  char b[32] = "at ", *p = b + 3;
+  char b[32] = CN("at ", "于 "), *p = b + 3;
   if (valid) p = fmt_hex(p, pc, 8);
-  memcpy(p, "  cause ", 8);
+  memcpy(p, CN("  cause ", "  原因 "), sizeof CN("  cause ", "  原因 ") - 1);
   fmt_hex(p + 8, REG(0xE000ED28), 8);
-  stop("DipStick crashed", b);
+  stop(CN("DipStick crashed", "DipStick 崩溃"), b);
   for (;;) {}
 }
 #endif
@@ -1332,46 +1333,46 @@ int main(void) {
 #ifdef DT_DEEPVNA
   if (!xtal) {
     extern int hw_xtal_khz;
-    char b[56] = "Crystal measured at ", *q = fmt_int(b + 20, hw_xtal_khz);
-    memcpy(q, " kHz (12288 expected)", 22);
-    stop(hw_xtal_khz ? "Unexpected clock crystal" : "Clock crystal not running", hw_xtal_khz ? b : "DipStick cannot measure without it.");
+    char b[56] = CN("Crystal measured at ", "晶振实测 "), *q = fmt_int(b + 20, hw_xtal_khz);
+    memcpy(q, CN(" kHz (12288 expected)", " kHz（应为 12288）"), sizeof CN(" kHz (12288 expected)", " kHz（应为 12288）") - 1);
+    stop(hw_xtal_khz ? CN("Unexpected clock crystal", "晶振频率异常") : CN("Clock crystal not running", "晶振未起振"), hw_xtal_khz ? b : CN("DipStick cannot measure without it.", "没有它 DipStick 无法测量。"));
   }
   encoder_init();
-  __asm volatile ("cpsie i");               // only the encoder's interrupt is switched on
+  __asm volatile (CN("cpsie i", "cpsie i"));               // only the encoder's interrupt is switched on
 #else
-  if (!xtal) stop("Clock crystal not running", "DipStick cannot measure without it.");
+  if (!xtal) stop(CN("Clock crystal not running", "晶振未起振"), CN("DipStick cannot measure without it.", "没有它 DipStick 无法测量。"));
 #endif
-  text(LCD_W / 2, 380, &dt_font_big, C_ACCENT, C_BG, 1, "DipStick");
+  text(LCD_W / 2, 380, &dt_font_big, C_ACCENT, C_BG, 1, CN("DipStick", "DipStick"));
   int rf = rf_init();
-  if (!(rf & RF_ADC_RUNNING)) stop("Receiver sampling did not start", "Please report this.");
+  if (!(rf & RF_ADC_RUNNING)) stop(CN("Receiver sampling did not start", "接收机采样未启动"), CN("Please report this.", "请报告此问题。"));
 #ifdef DT_FV3                               // never run on a real unit: say what was found, for reports
-  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, "Experimental build for the NanoVNA-F V3");
-  text(LCD_W / 2, 466, &dt_font_body, C_TEXT, C_BG, 1, rf_v3_lmx() ? "Synthesizers: LMX type" : "Synthesizers: MAX type");
-  if (!(rf & RF_SI5351_FOUND)) text(LCD_W / 2, 492, &dt_font_body, C_BAD, C_BG, 1, "Signal source does not answer");
+  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, CN("Experimental build for the NanoVNA-F V3", "NanoVNA-F V3 实验版"));
+  text(LCD_W / 2, 466, &dt_font_body, C_TEXT, C_BG, 1, rf_v3_lmx() ? CN("Synthesizers: LMX type", "本振芯片：LMX 型") : CN("Synthesizers: MAX type", "本振芯片：MAX 型"));
+  if (!(rf & RF_SI5351_FOUND)) text(LCD_W / 2, 492, &dt_font_body, C_BAD, C_BG, 1, CN("Signal source does not answer", "信号源无响应"));
   delay_ms(3000);
 #endif
 #ifdef DT_F1                                // never run on a real unit: say so, for reports
-  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, "Experimental build for the original NanoVNA-F");
+  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, CN("Experimental build for the original NanoVNA-F", "原版 NanoVNA-F 实验版"));
   { // signal levels at 10 MHz, for reports: both should be well above the noise with nothing connected
     rf_meas_t m; char b[48], *p = b;
     rf_set_freq(10000000u);
     rf_measure(&m, 480);
-    memcpy(p, "Signal check: ref ", 18); p += 18;
+    memcpy(p, CN("Signal check: ref ", "信号检查：参考 "), sizeof CN("Signal check: ref ", "信号检查：参考 ") - 1); p += sizeof CN("Signal check: ref ", "信号检查：参考 ") - 1;
     p = fmt_int(p, (int32_t)rf_level_db(&m.ref, 480));
-    memcpy(p, " dB, port ", 10); p += 10;
+    memcpy(p, CN(" dB, port ", " dB，端口 "), sizeof CN(" dB, port ", " dB，端口 ") - 1); p += sizeof CN(" dB, port ", " dB，端口 ") - 1;
     p = fmt_int(p, (int32_t)rf_level_db(&m.dut, 480));
-    memcpy(p, " dB", 4);
-    text(LCD_W / 2, 466, &dt_font_body, m.ok ? C_TEXT : C_BAD, C_BG, 1, m.ok ? b : "Signal check: no samples");
+    memcpy(p, CN(" dB", " dB"), sizeof CN(" dB", " dB") - 1);
+    text(LCD_W / 2, 466, &dt_font_body, m.ok ? C_TEXT : C_BAD, C_BG, 1, m.ok ? b : CN("Signal check: no samples", "信号检查：无采样"));
   }
   delay_ms(4000);
 #elif defined(DT_DEEPVNA)                           // never run on a real unit: say what was found, for reports
-  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, "Experimental build for the DeepVNA 101");
-  if (!(rf & RF_SI5351_FOUND)) text(LCD_W / 2, 470, &dt_font_body, C_BAD, C_BG, 1, "Signal source (Si5351) does not answer");
-  if (rf & RF_CODEC_MISSING) text(LCD_W / 2, 500, &dt_font_body, C_BAD, C_BG, 1, "Receiver codec does not answer");
+  text(LCD_W / 2, 440, &dt_font_body, C_MUTED, C_BG, 1, CN("Experimental build for the DeepVNA 101", "DeepVNA 101 实验版"));
+  if (!(rf & RF_SI5351_FOUND)) text(LCD_W / 2, 470, &dt_font_body, C_BAD, C_BG, 1, CN("Signal source (Si5351) does not answer", "信号源 (Si5351) 无响应"));
+  if (rf & RF_CODEC_MISSING) text(LCD_W / 2, 500, &dt_font_body, C_BAD, C_BG, 1, CN("Receiver codec does not answer", "接收机编解码器无响应"));
   delay_ms((rf & (RF_CODEC_MISSING)) || !(rf & RF_SI5351_FOUND) ? 4000 : 1500);
 #elif !defined(DT_FV3)
   if (!(rf & RF_SI5351_FOUND)) {            // carry on: the screens can still be tried
-    text(LCD_W / 2, 440, &dt_font_body, C_BAD, C_BG, 1, "Signal source does not answer");
+    text(LCD_W / 2, 440, &dt_font_body, C_BAD, C_BG, 1, CN("Signal source does not answer", "信号源无响应"));
     delay_ms(3000);
   }
 #endif
@@ -1380,8 +1381,8 @@ int main(void) {
 #ifdef DT_DEEPVNA
   journal_replay(); // recover a committed save before loading any calibration
   if (journal_pending >= 0) {
-    text(LCD_W / 2, 530, &dt_font_body, C_BAD, C_BG, 1, "Calibration journal pending");
-    text(LCD_W / 2, 560, &dt_font_small, C_BAD, C_BG, 1, "Do not update firmware. Restart to retry.");
+    text(LCD_W / 2, 530, &dt_font_body, C_BAD, C_BG, 1, CN("Calibration journal pending", "校准日志待处理"));
+    text(LCD_W / 2, 560, &dt_font_small, C_BAD, C_BG, 1, CN("Do not update firmware. Restart to retry.", "请勿更新固件。重启以重试。"));
     delay_ms(3500);
   }
   backlight_set(config._brightness ? config._brightness : 70);
@@ -1391,9 +1392,9 @@ int main(void) {
     // to flash here; a setting changed afterwards is saved as usual.
     config._brightness = 100;
     DT_CFG_FLAGS_RAW &= (uint8_t)~0x01;     // DT_FLAG_ROT_ALT: screen the usual way up
-    text(LCD_W / 2, 440, &dt_font_body, C_ACCENT, C_BG, 1, "Safe start");
-    text(LCD_W / 2, 466, &dt_font_body, C_TEXT, C_BG, 1, "Full brightness, screen upright.");
-    text(LCD_W / 2, 492, &dt_font_body, C_MUTED, C_BG, 1, "Let go of the key.");
+    text(LCD_W / 2, 440, &dt_font_body, C_ACCENT, C_BG, 1, CN("Safe start", "安全启动"));
+    text(LCD_W / 2, 466, &dt_font_body, C_TEXT, C_BG, 1, CN("Full brightness, screen upright.", "最大亮度，屏幕正置。"));
+    text(LCD_W / 2, 492, &dt_font_body, C_MUTED, C_BG, 1, CN("Let go of the key.", "请松开按键。"));
     for (int n = 0; n < 1000 && (buttons() & BTN_LEFT); n++) delay_ms(10);
     delay_ms(1500);
   }
@@ -1413,7 +1414,7 @@ int main(void) {
   dt_ui_start();
 #ifdef DT_FV2_USB
   usb_start();                              // the console (only when running from the crystal)
-  __asm volatile ("cpsie i");               // interrupts in: the USB port's is the only one enabled (usb.c)
+  __asm volatile (CN("cpsie i", "cpsie i"));               // interrupts in: the USB port's is the only one enabled (usb.c)
 #endif
   redraw_request = REDRAW_ALL;
   last_button = (uint16_t)get_buttons();    // a key still held from power-on is not a press

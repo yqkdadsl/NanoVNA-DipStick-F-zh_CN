@@ -185,8 +185,10 @@ static const freq_t dt_mode_hz[3][DT_BAND_COUNT][DT_MODE_COUNT - 1] = {
   },
 };
 
+// The default mode is the whole band plan, not a modulation: localise it.
+// CW/DIGITAL/SSB/AM/FM stay as they are, the radio's own mode abbreviations.
 static const char *const dt_mode_names[DT_MODE_COUNT] = {
-  "BAND", "CW", "DIGITAL", "SSB", "AM", "FM"
+  CN("BAND", "波段"), "CW", "DIGITAL", "SSB", "AM", "FM"
 };
 static const char *const dt_itu_names[4] = { "Region 2", "Region 1", "Region 2", "Region 3" };
 

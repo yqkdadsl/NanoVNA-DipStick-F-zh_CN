@@ -10,3 +10,7 @@ TAGS
 .emacs-dirvars
 *png
 NANOVNA_V2/mculib/
+__pycache__/
+
+# tools/ holds the font generators too, unlike the root *.py scratch rule
+!tools/*.py

@@ -17,12 +17,18 @@ SRCS    = check.c ../NANOVNA_F_V2/hw.c ../NANOVNA_F_V2/startup.c ../NANOVNA_F_V2
 OUT     = build/NanoVNA-F_DipStick-check-$(VERSION)
 
 # The DipStick build itself (experimental, never run on a unit): make dipstick
-DS_VERSION = V0.2
-DS_DEFS  = -DDT_V2 -DDT_FV2 -DDT_SCALE2=3 -DDT_FV2_REVC -DDT_F1
+DS_VERSION = V0.2.1-zh
+DS_DEFS  = -DDT_V2 -DDT_FV2 -DDT_SCALE2=3 -DDT_FV2_REVC -DDT_F1 -DDT_CJK
 DS_SRCS  = ../NANOVNA_F_V2/dipstick.c ../NANOVNA_F_V2/hw.c rf_f1.c si5351_f.c aic3204_f.c ../NANOVNA_F_V2/startup.c \
-           ../NANOVNA_F_V2/dt_fonts_x15.c ../vna_modules/dt_screens.c ../vna_modules/dt_gfx.c
+           ../NANOVNA_F_V2/dt_fonts_x15.c ../vna_modules/dt_screens.c ../vna_modules/dt_gfx.c \
+           ../vna_modules/dt_cjk.c ../NANOVNA_F_V2/dt_fonts_cjk20.c ../NANOVNA_F_V2/dt_fonts_cjk40.c
 DS_OUT   = build/NanoVNA-F_DipStick-$(DS_VERSION)
-DS_CFLAGS = $(filter-out $(DEFS),$(CFLAGS)) $(DS_DEFS)
+# -Os, not the shared -O2: the CJK text path (dt_cjk.c plus the UTF-8 branches in
+# hw.c / dt_gfx.c / dt_screens.c) costs about 20 KB at -O2, which pushes the image
+# past what the original NanoVNA-F bootloader accepts for update.bin (~160 KB).
+# -Os keeps the same firmware and the same measurement behaviour in ~157 KB.
+# Nothing else changes: hardware, calibration, RF and the link script are upstream's.
+DS_CFLAGS = $(filter-out $(DEFS) -O2,$(CFLAGS)) -Os $(DS_DEFS) -DDT_CJK40
 
 # The hardware probe (weak pulls on the unused pins, shows what holds or moves them, and the battery pin): make probe
 PR_VERSION = 3

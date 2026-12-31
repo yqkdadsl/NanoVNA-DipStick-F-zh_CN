@@ -23,7 +23,7 @@
 | LOSS AT 28 MHz | 28 MHz 损耗 | MHz — 保留 |
 | 1 to 3 GHz | 1 至 3 GHz | GHz — 保留 |
 |  kHz (12288 expected) |  kHz（应为 12288） | kHz — 保留 |
-| OPEN | 开路 | 开路 — 校准件名，译「开路」 |
+| OPEN | 开路 / 打开 | 校准件名译「开路」；主菜单、高级与分组的软键是「打开」，r3 起区分 |
 | SHORT | 短路 | 短路 — 校准件名，译「短路」 |
 | LOAD | 负载 | 负载 — 校准件名，译「负载」 |
 | THRU | 直通 | 直通 — 校准步骤名，译「直通」 |
@@ -71,6 +71,7 @@
   - '天线检查' ← ANTENNA CHECK / Antenna Check
   - '已存结果' ← SAVED RESULTS / Saved Results
   - '开路' ← OPEN / an OPEN / open
+  - '打开' ← OPEN（主菜单、高级、分组的软键：打开该屏；r3 起与校准件区分）
   - '扫描中...' ← Sweeping... / scanning...
   - '扼流圈检查' ← CHOKE CHECK / Choke Check
   - '损耗 / 增益' ← LOSS / GAIN / Loss / Gain
@@ -480,7 +481,7 @@
 | now | 当前 |
 | Now put on the far end: | 现在在末端接上： |
 | of the loop, est. | 环长，估算 |
-| OK | 确定 |
+| OK | 确定 / 正常 | 按键与确认提示译「确定」；校准行的状态值译「正常」，r3 起区分 |
 | ok | 正常 |
 | older | 旧校准 |
 | ON TARGET | 已对准 |
@@ -705,16 +706,16 @@
 ## 字库与重生成
 
 - 源字体：Noto Sans SC（SIL OFL 1.1）；Debian 包 `fonts-noto-cjk` 的 `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`，也可用 $CJK_FONT 指定
-- 常规字库 dt_cjk20：20 × 20 px 单元，1 bit/像素，行连续打包 MSB first，50 B/字，**2× 超采样**（40 px 光栅化后 BOX 降采样再阈值化，消除细笔画断裂）
+- 常规字库 dt_cjk20：20 × 20 px 单元，1 bit/像素，行连续打包 MSB first，50 B/字，**4× 超采样**（80 px 光栅化后 BOX 降采样再阈值化，消除细笔画断裂；r3 起，字节数不变）
 - 大字库 dt_cjk40：36 × 34 px 单元，153 B/字，title/huge 字体 1:1 绘制（不再 2× 拉伸 20 px 字模，消除大字锯齿）
-- 字符集：**F1 目标实际可达的 497 个非 ASCII 字符**（由预处理器展开后统计，排除了 DT_S21 / DT_DEEPVNA / DT_FV3 等分支专属文案），存于 `tools/f1_live.txt`；大字 23 字存于 `tools/bigchars12.txt`
-- 字库大小：dt_cjk20 24 850 B（497 × 50）+ dt_cjk40 3 519 B（23 × 153）
+- 字符集：**F1 目标实际可达的 497 个非 ASCII 字符**（由预处理器展开后统计，排除了 DT_S21 / DT_DEEPVNA / DT_FV3 等分支专属文案），存于 `tools/f1_live.txt`；大字 30 字存于 `tools/bigchars12.txt`（r2 补齐「上共步，未」等字后 23 → 30）
+- 字库大小：dt_cjk20 24 850 B（497 × 50）+ dt_cjk40 4 590 B（30 × 153）
 
   ```bash
   # 常规字库：以 F1 预处理后的实际用字为准
   python3 tools/cjkfont.py NANOVNA_F_V2/dt_fonts_cjk20.c \
       --only-chars --chars "$(cat tools/f1_live.txt)"
-  # 大字库：title/huge 可达的 23 字
+  # 大字库：title/huge 可达的 30 字
   python3 tools/cjkfont3.py NANOVNA_F_V2/dt_fonts_cjk40.c \
       --chars "$(cat tools/bigchars12.txt)"
   make -C NANOVNA_F dipstick

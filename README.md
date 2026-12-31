@@ -7,9 +7,9 @@
 > [translation-glossary.md](translation-glossary.md)，固件见
 > [Releases](../../releases)。
 >
-> 当前发布：**v0.2.1-zh_CN-r2**（上游 V0.2.1 test 1 + Issue #52 校准件误报修复
-> + 实机缺字修复），固件 `NanoVNA-F_DipStick-V0.2.1-zh-r2.bin`，162 204 B，
-> SHA-256 `87b496d4cbe27d4d3ad6f663e5d306778bb2c6ebfcb4291cd2e5dac0c8b1ceee`。
+> 当前发布：**v0.2.1-zh_CN-r3**（上游 V0.2.1 test 1 + Issue #52 校准件误报修复
+> + 实机缺字修复 + 换行劈字修复），固件 `NanoVNA-F_DipStick-V0.2.1-zh-r3.bin`，
+> 162 848 B，SHA-256 `21124909039c9b86f189f2925e1e1bfdb45e17841bdd87972abb2d1911db4181`。
 
 # NanoVNA-F DipStick 简体中文版（原版 NanoVNA-F）
 
@@ -36,7 +36,7 @@ DipStick 让 NanoVNA 变得好上手：端口朝上握住，选一个频段，�
 原版 NanoVNA-F 的老版 bootloader 对 U 盘 `update.bin` 的接受上限约为
 **160 KB = 163 840 B**：超过后 bootloader 拒绝写入，机器直接启动旧固件
 （「能编译通过 ≠ 能刷上」）。本分支的一切体积决策都以这个上限为准，
-而不是链接脚本里的 176 KB 应用区。当前固件 **161 120 B，余量 2 720 B**。
+而不是链接脚本里的 176 KB 应用区。当前固件 **162 848 B，余量 992 B**。
 
 ## 汉化与优化亮点
 
@@ -44,9 +44,9 @@ DipStick 让 NanoVNA 变得好上手：端口朝上握住，选一个频段，�
   - `dt_cjk20`：正文 20 × 20 px 1-bit 字模，仅 **497 字** —— F1 目标经预处理器
     展开后实际可达的全部非 ASCII 字符（排除 DT_S21 / DT_DEEPVNA / DT_FV3 等
     分支专属文案），24 850 B。
-  - **SS=2 超采样**：字模以 40 px 光栅化后 BOX 降采样再阈值化。落在两像素
+  - **SS=4 超采样**：字模以 80 px 光栅化后 BOX 降采样再阈值化。落在两像素
     中心之间的笔画按覆盖率计入，而不是硬二值化地全开或全关 —— 常规字号的
-    斜笔/弯笔不再断裂发虚。**字节数零增加**。
+    斜笔/弯笔不再断裂发虚。**字节数零增加**（单元仍是 20 × 20，r3 由 2× 提到 4×）。
   - `dt_cjk40`：title/huge 大字专用 **36 × 34 px 原生点阵**，**30 字**
     （逐一核对全部 title/huge 绘制点在 F1 下的可达性，含 r2 补齐的
     「上共步，未」5 字），4 590 B。大字号状态词（「无负载」「校准完成」等）
@@ -78,33 +78,53 @@ DipStick 让 NanoVNA 变得好上手：端口朝上握住，选一个频段，�
     `make -C NANOVNA_F dipstick`（CI 同样经过此步骤）。
   - **160 KB 体积门禁**：`NANOVNA_F/Makefile` 的 `.bin` 构建规则末尾检查
     文件大小，> 163 840 B 直接报错退出；≤ 163 840 B 打印当前字节数与
-    剩余空间。两道门禁都已生效（当前 162 204 B，余量 1 636 B）。
+    剩余空间。两道门禁都已生效（当前 162 848 B，余量 992 B）。
+- **r3：换行劈字修复 + 禁则处理**
+  - 实机 6 张实拍图都显示同一种坏字：段落换行处出现孤立的 `?`，而真正的
+    汉字被劈成两半（比 / 末 / 合 / 宽 / 西 / 查），句号还被甩到下一行行首。
+    根因是 `wrap()` 的行缓冲只有 64 B，而它的断点探测走 `cjk_next_break()` ——
+    连续汉字串内部没有合法断点，于是整段被按 63 B 定长切块，块界正好落在
+    3 字节 UTF-8 汉字的中间。
+  - 修复：缓冲扩到 192 B（`wrap()` 与 `wrap_lines()` 同步改，否则测得的高度
+    与画出的文本会不一致），填充改为逐字符贪心 —— 这是唯一能填满汉字行的
+    规则。禁则处理（禁則処理）作为填充之上的约束而非事后修补：行可以带上
+    一个「不得开行」的标点，并在行尾回缩到闭括号串，于是下一行不会以标点开头。
+  - 新增 `tools/test_wrap.c`：在主机上编译真实字模表与真实宽度算法，检查固件
+    画出的每一段中文 —— 每行都是合法 UTF-8、不超容器宽、不以标点开头、
+    不丢字不重字。
+  - 误翻修正：主菜单/高级/分组右下角的软键 `OPEN` 由「开路」改为「打开」
+    （校准件 `OPEN` 仍是「开路」）；`07 校准` 右侧表示「已校准且正常」的
+    `OK` 由「确定」改为「正常」（「确定」留给按键与确认提示）。
+  - 阅读舒适度：正文段落行高 18 → 20 px（正文字高 17 px，18 只留 1 px 行距）。
+    帮助页、菜单备注与关于页都按实测高度自行排版并各自守边界，不会压到按键区。
 
 ## 固件体积与校验
 
 | 项 | 值 |
 | --- | --- |
-| 文件名 | `NanoVNA-F_DipStick-V0.2.1-zh-r2.bin` |
-| 字节数 | **162 204 B** |
+| 文件名 | `NanoVNA-F_DipStick-V0.2.1-zh-r3.bin` |
+| 字节数 | **162 848 B** |
 | bootloader 上限 | 163 840 B（160 KB） |
-| 剩余空间 | **1 636 B** |
-| SHA-256 | `87b496d4cbe27d4d3ad6f663e5d306778bb2c6ebfcb4291cd2e5dac0c8b1ceee` |
-| `arm-none-eabi-size` | text 162 060 / data 144 / bss 54 336 |
+| 剩余空间 | **992 B** |
+| SHA-256 | `21124909039c9b86f189f2925e1e1bfdb45e17841bdd87972abb2d1911db4181` |
+| `arm-none-eabi-size` | text 162 664 / data 144 / bss 54 336 |
 
 其中中文字库占 29 440 B（dt_cjk20 24 850 + dt_cjk40 4 590），
 是相对未汉化版（157 644 B）增加体积的全部来源。r2 相对 r1 增加 1 084 B，
 全部来自大字库补字（30 字 − 23 字 = 7 字 × 153 B，加上编译体积变化）。
+r3 相对 r2 增加 644 B：`wrap()` 的 192 B 行缓冲、禁则表与 `wrap_lines()` 的
+同步实现，加上段落行高常量。**字库字节数不变**（SS=4 只改光栅化，不改单元）。
 
 下载完成后核对文件完整性（下载后的 SHA-256 应与上表一致）：
 
 ```sh
 # Linux / macOS
-sha256sum NanoVNA-F_DipStick-V0.2.1-zh-r2.bin
+sha256sum NanoVNA-F_DipStick-V0.2.1-zh-r3.bin
 # Windows PowerShell
-Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh-r2.bin -Algorithm SHA256
+Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh-r3.bin -Algorithm SHA256
 ```
 
-> 注：GitHub Releases 页面把 162 204 B 四舍五入显示为 **158 KB**，
+> 注：GitHub Releases 页面把 162 848 B 四舍五入显示为 **159 KB**，
 > 与「160 KB = 163 840 B」上限的说法不矛盾，以字节数为准。
 
 ## 刷写与回退
@@ -119,7 +139,7 @@ Get-FileHash NanoVNA-F_DipStick-V0.2.1-zh-r2.bin -Algorithm SHA256
 1. **关机**。
 2. **按住中间键开机**，进入 U 盘升级模式（屏幕变黑，出现 U 盘）。
 3. 把 [Releases](../../releases) 下载的
-   `NanoVNA-F_DipStick-V0.2.1-zh-r2.bin` **改名为 `update.bin`**，拷入 U 盘根目录。
+   `NanoVNA-F_DipStick-V0.2.1-zh-r3.bin` **改名为 `update.bin`**，拷入 U 盘根目录。
 4. **安全弹出** U 盘。
 5. **关机再开机**。启动后「关于」页应显示版本 **V0.2.1**。
 

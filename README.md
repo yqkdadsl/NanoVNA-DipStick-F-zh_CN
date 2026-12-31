@@ -7,8 +7,8 @@
 > [translation-glossary.md](translation-glossary.md)，固件见
 > [Releases](../../releases)。
 >
-> 当前发布：**v0.2.1-zh_CN-r4**（上游 V0.2.1 test 1 + Issue #52 校准件误报修复
-> + 实机缺字修复 + 换行劈字修复 + 照搬 hugen79 的 Fusion Pixel 12 px 点阵字体），
+> 当前发布：**v0.2.1-zh_CN-r4** —— 上游 V0.2.1 test 1（Issue #52 校准件误报修复）、
+> 实机缺字修复、换行劈字修复，以及照搬 hugen79 的 Fusion Pixel 12 px 点阵字体。
 > 固件 `NanoVNA-F_DipStick-V0.2.1-zh-r4.bin`，146 960 B，
 > SHA-256 `ae3e8dad96816a9be93a6df07c2e6e16df5e2edb1e5449dd23b8b235293bc5b9`。
 
@@ -185,8 +185,7 @@ sudo apt install gcc-arm-none-eabi make python3-pil fonts-noto-cjk
 - `gcc-arm-none-eabi`：STM32 交叉工具链
 - `make`：构建
 - `python3-pil`（Pillow）：字模生成
-- `fonts-noto-cjk`：Noto Sans SC（`tools/cjkfont.py` / `tools/cjkfont3.py`
-  的大字库 `dt_cjk40` 仍用它）
+- `fonts-noto-cjk`：Noto Sans SC（大字库 `dt_cjk40` 的 `tools/cjkfont3.py` 仍用它）
 
   r4 的正文小字库 `dt_cjk20` 用 **Fusion Pixel Font 12 px**，源字体已随仓库
   分发在 `tools/fonts/fusion-pixel-12px-proportional-zh_hans.ttf`
@@ -228,7 +227,7 @@ arm-none-eabi-gcc -E -P -DDT_V2 -DDT_FV2 -DDT_SCALE2=3 -DDT_FV2_REVC \
     -DDT_F1 -DDT_CJK -DDT_CJK40 -I. -INANOVNA_F -INANOVNA_F_V2 -Ivna_modules \
     vna_modules/dt_screens.c | grep -oP '(?<=")[^"]*[\x80-\U00010FFFF][^"]*(?=")' \
     | tr -d '\n' | fold -w1 | sort -u | tr -d '\n' > /tmp/newchars.txt
-# 对比 tools/f1_live.txt，把新增字符追加进去，再重跑 cjkfont.py / cjkfont3.py
+# 对比 tools/f1_live.txt，把新增字符追加进去，再重跑 cjkfont12.py / cjkfont3.py
 ```
 
 `tools/glossary.py` 会从源码的 `CN(en, zh)` 对照重新生成

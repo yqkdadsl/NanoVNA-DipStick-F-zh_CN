@@ -14,6 +14,10 @@
  * any later version.
  */
 #ifdef __DT_ANALYZER__
+// The CN() macro lives here; this file is included into several translation
+// units (plot.c, dt_core.c, dipstick.c, the simulators), some of which never
+// pull in dt_cjk.h. Needed even without DT_CJK, where CN(en, zh) is en.
+#include "dt_cjk.h"
 #ifndef DT_BANDS_ALL
 #define DT_BANDS_ALL DT_BAND_COUNT   // a build without the custom range (the ports define only DT_BAND_COUNT)
 #endif

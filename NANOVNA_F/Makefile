@@ -63,6 +63,10 @@ $(DS_OUT).elf: $(DS_SRCS) f_shim.h si5351_f.h ../NANOVNA_F_V2/hw.h ../NANOVNA_F_
 $(DS_OUT).bin: $(DS_OUT).elf
 	$(OBJCOPY) -O binary $< $@
 	$(SIZE) $<
+	# Size gate: the original NanoVNA-F bootloader accepts update.bin up to
+	# 163840 bytes (160 KB). Larger builds are rejected at flash time, so fail
+	# the build here instead of shipping an image the unit will not take.
+	@sz=$$(stat -c %s $@); 	if [ "$$sz" -gt 163840 ]; then 		echo "NanoVNA-F size gate: $$sz bytes > 163840 (160 KB bootloader limit)"; 		echo "  shrink the image or drop a character from the CJK fonts"; 		exit 1; 	fi; 	echo "NanoVNA-F size gate: $$sz bytes <= 163840 (160 KB), $$((163840 - sz)) bytes free"
 $(OUT).elf: $(SRCS) ../NANOVNA_F_V2/hw.h link.ld
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS)

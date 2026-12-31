@@ -49,6 +49,18 @@ uint32_t dt_cjk_next(const char **ps);
 // stretch the 20 px cells 2x; every other font uses the 20 px cells 1:1.
 int dt_cjk_get(const dt_font_t *f, uint32_t cp, dt_cjk_glyph_t *out);
 
+// Length in bytes of the UTF-8 sequence at s[0]. 1 for ASCII, for the fonts'
+// own single-byte symbols and for malformed input, so a caller walking by this
+// always lands on a boundary and always makes progress.
+int dt_cjk_len(const char *s);
+
+// Byte index of the character `from` characters past the start of s, clamped to
+// the end of the string.
+int dt_utf8_next(const char *s, int from);
+
+// Byte index of the last character boundary at or before lim.
+int dt_utf8_prev(const char *s, int lim);
+
 // Real-pixel line height of a base font (for vertical centring of CJK cells).
 static inline int dt_cjk_line_px(const dt_font_t *f) {
 #if defined(DT_SCALE2)

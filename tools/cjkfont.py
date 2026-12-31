@@ -27,7 +27,7 @@ GAP = 0            # extra advance after every glyph
 ADV = CELL + GAP
 VARIATION = 'Medium'
 THRESHOLD = 110    # 0..255 grey level that becomes ink
-SS = 2             # supersampling: rasterise at CELL*SS, box-downsample
+SS = 4             # supersampling: rasterise at CELL*SS, box-downsample
                    # to CELL, then threshold. Same cell and same bytes,
                    # but a stroke between pixel centres contributes
                    # proportionally instead of snapping on or off.

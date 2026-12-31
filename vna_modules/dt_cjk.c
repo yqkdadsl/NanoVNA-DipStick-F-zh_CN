@@ -22,6 +22,42 @@ uint32_t dt_cjk_next(const char **ps) {
   return v;
 }
 
+// Length in bytes of the UTF-8 sequence at s. ASCII, the fonts' own single-byte
+// symbol bytes (0x7F..0x84) and a malformed lead all give 1, so a caller walking
+// by this always lands on a boundary and always makes progress.
+int dt_cjk_len(const char *s) {
+  const unsigned char c = (const unsigned char)*s;
+  if ((c & 0xE0) == 0xC0) return 2;
+  if ((c & 0xF0) == 0xE0) return 3;
+  if ((c & 0xF8) == 0xF0) return 4;
+  return 1;
+}
+
+// Byte index of the character `from` characters past the start of s, clamped to
+// the end. Walking by characters rather than by bytes is what lets the kinsoku
+// test look at the next character without decoding the whole line first.
+int dt_utf8_next(const char *s, int from) {
+  int n = 0;
+  while (s[n]) {
+    if ((from -= dt_cjk_len(s + n)) <= 0) return n;
+    n++;
+  }
+  return n;
+}
+
+// Byte index of the last character boundary at or before lim, so a limit never
+// falls inside a sequence.
+int dt_utf8_prev(const char *s, int lim) {
+  if (lim <= 0) return 0;
+  int n = 0;
+  while (s[n]) {
+    int len = dt_cjk_len(s + n);
+    if (n + len > lim) return n;
+    n += len;
+  }
+  return n;
+}
+
 static int cjk_find(const dt_cjk_font_t *cf, uint32_t cp) {
   int lo = 0, hi = (int)cf->count - 1;
   while (lo <= hi) {

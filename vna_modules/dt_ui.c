@@ -902,7 +902,7 @@ static void dt_build_model(void) {
       else M.items[M_SAVED].value = CN("none", "无"); }
     M.items[M_SWR].value = dt_band >= 0 ? dt_bands[dt_band].name : NULL;
     M.items[M_ADV].value = CN("charts, coax", "图表、电缆");
-    M.items[M_CAL].value = !any_cal ? CN("START HERE", "从此开始") : dt_cal_state() == 1 ? CN("OK", "确定") : CN("NEEDED", "待校准");
+    M.items[M_CAL].value = !any_cal ? CN("START HERE", "从此开始") : dt_cal_state() == 1 ? CN("OK", "正常") : CN("NEEDED", "待校准");
     M.items[M_CAL].value_good = any_cal && dt_cal_state() == 1;
     M.items[M_CAL].value_warn = !M.items[M_CAL].value_good;
     M.n_items = M_COUNT;
@@ -913,7 +913,7 @@ static void dt_build_model(void) {
                           ? CN("Starter calibrations let you measure now, roughly. Calibrate with your kit for real accuracy: about a minute per range.", "起始校准可立即粗略测量。用套件校准可获得真实精度：每个范围约一分钟。")
                           : CN("No calibration saved yet. Start with Calibrate: it takes about a minute and you only do it once.", "尚未保存校准。请从校准开始：约一分钟，只需做一次。"))
                       : dt_menu_notes[U.sel < M_COUNT ? U.sel : 0];
-    dt_set_keys(CN("BACK", "返回"), CN("UP", "上"), CN("DOWN", "下"), CN("OPEN", "开路"));
+    dt_set_keys(CN("BACK", "返回"), CN("UP", "上"), CN("DOWN", "下"), CN("OPEN", "打开"));
     break;
   }
   case V_ADV: {
@@ -930,7 +930,7 @@ static void dt_build_model(void) {
     M.items[A_COAXT].value = CN("Z0, VF", "Z0, VF");
     M.n_items = A_COUNT;
     M.note = dt_adv_notes[U.sel < A_COUNT ? U.sel : 0];
-    dt_set_keys(CN("MENU", "菜单"), CN("UP", "上"), CN("DOWN", "下"), CN("OPEN", "开路"));
+    dt_set_keys(CN("MENU", "菜单"), CN("UP", "上"), CN("DOWN", "下"), CN("OPEN", "打开"));
     break;
   }
   case V_CHECK: {
@@ -1038,7 +1038,7 @@ static void dt_build_model(void) {
     M.n_items = U.multi_n;
     M.note = U.multi_busy ? CN("Scanning, one band at a time...", "正在逐段扫描...") :
              CN("Best SWR and its frequency in MHz. Select a band to tune it. GROUP picks HF, VHF/UHF, LoRa or other.", "各波段最佳驻波比及频率 (MHz)。选择波段可调谐。分组选择 HF、VHF/UHF、LoRa 或其他。");
-    dt_set_keys(CN("MENU", "菜单"), CN("GROUP", "分组"), CN("SCAN", "扫描"), CN("OPEN", "开路"));
+    dt_set_keys(CN("MENU", "菜单"), CN("GROUP", "分组"), CN("SCAN", "扫描"), CN("OPEN", "打开"));
     break;
   }
   case V_GROUPS:

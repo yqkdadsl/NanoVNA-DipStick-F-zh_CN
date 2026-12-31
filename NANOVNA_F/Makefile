@@ -50,6 +50,7 @@ $(ST_OUT).bin: $(ST_OUT).elf
 .PHONY: all dipstick probe start clean
 all: $(OUT).bin
 dipstick: $(DS_OUT).bin
+	@python3 ../tools/check_chars.py
 probe: $(PR_OUT).bin
 $(PR_OUT).elf: $(PR_SRCS) ../NANOVNA_F_V2/hw.h link.ld
 	@mkdir -p build

@@ -1,3 +1,5 @@
+# 本项目及介绍均由 AI 生成
+
 > **简体中文派生版 / Simplified Chinese fork:** 本仓库是上游
 > [HamRadioDude/NanoVNA-DipStick](https://github.com/HamRadioDude/NanoVNA-DipStick)
 > 的非官方简体中文汉化分支，**仅针对原版 NanoVNA-F（Original NanoVNA-F）**。
